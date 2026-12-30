@@ -1,0 +1,82 @@
+{
+  "name": "medusa-payment-turmite",
+  "version": "1.0.0",
+  "description": "Medusa v2 payment provider for Turmite, the self-hosted crypto payment gateway: take Bitcoin, Monero, USDT, USDC and other coins in your store, on your own server",
+  "keywords": [
+    "medusa-v2",
+    "medusa-plugin",
+    "medusa-plugin-integration",
+    "medusa-plugin-payment",
+    "medusa",
+    "turmite",
+    "crypto-payments",
+    "payment-gateway",
+    "self-hosted",
+    "bitcoin",
+    "monero",
+    "ethereum",
+    "usdt",
+    "usdc",
+    "stablecoin"
+  ],
+  "homepage": "https://turmite.com/docs/medusa/",
+  "bugs": {
+    "url": "https://github.com/loruorg/turmite-medusa/issues",
+    "email": "contact@turmite.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/loruorg/turmite-medusa.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Turmite",
+    "email": "contact@turmite.com",
+    "url": "https://turmite.com"
+  },
+  "files": [
+    ".medusa/server",
+    "!.medusa/server/src/admin"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./providers/*": "./.medusa/server/src/providers/*/index.js"
+  },
+  "scripts": {
+    "build": "medusa plugin:build",
+    "dev": "medusa plugin:develop",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "medusa lint",
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "medusa plugin:build"
+  },
+  "dependencies": {
+    "@turmite/sdk": "^0.2.2"
+  },
+  "peerDependencies": {
+    "@medusajs/framework": ">=2.24.0 <3"
+  },
+  "devDependencies": {
+    "@medusajs/admin-sdk": "2.25.7",
+    "@medusajs/cli": "2.25.7",
+    "@medusajs/eslint-plugin": "2.25.7",
+    "@medusajs/framework": "2.25.7",
+    "@medusajs/medusa": "2.25.7",
+    "@swc/core": "^1.7.28",
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "jiti": "^2.0.0",
+    "prettier": "3.6.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

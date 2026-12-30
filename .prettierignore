@@ -1,0 +1,6 @@
+.medusa
+package-lock.json
+test/fixtures
+README.md
+AGENTS.md
+CLAUDE.md
