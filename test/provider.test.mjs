@@ -59,7 +59,7 @@ const session = {
   session_id: "payses_1",
   invoice_id: "4522625843",
   invoice_url: "https://pay.example.com/i/abc",
-  price_amount: "49.9",
+  price_amount: "49.90",
   price_currency: "eur",
 }
 const payment = (status, more = {}) => ({
@@ -114,13 +114,24 @@ test("initiatePayment: creates an invoice for the session", async () => {
   const [{ headers, body }] = requests
   assert.equal(headers["x-api-key"], "tm_key")
   assert.deepEqual(JSON.parse(body), {
-    price_amount: "49.9",
+    price_amount: "49.90",
     price_currency: "eur",
     order_id: "payses_1",
     ipn_callback_url: options.webhookUrl,
     success_url: "https://shop.example.com/de/return",
     cancel_url: options.cancelUrl,
   })
+})
+
+test("initiatePayment: rounds the price to the decimals of its currency", async () => {
+  const price = async (amount, currency_code) => {
+    const input = { amount, currency_code, data: { session_id: "payses_1" } }
+    return (await provider().initiatePayment(input)).data.price_amount
+  }
+  assert.equal(await price("10.333333333333333333", "usd"), "10.33")
+  assert.equal(await price(10.335, "usd"), "10.34")
+  assert.equal(await price(1500, "jpy"), "1500")
+  assert.equal(await price("1.2345", "kwd"), "1.235")
 })
 
 test("initiatePayment: tells the customer nothing about the cause, and logs it", async () => {
@@ -218,7 +229,7 @@ test("updatePayment: makes a new invoice for a new price only", async () => {
     provider().updatePayment({ data: session, amount, currency_code: "eur" })
   assert.deepEqual(await update("49.90"), { data: session })
   assert.equal(requests.length, 0)
-  assert.equal((await update(60)).data.price_amount, "60")
+  assert.equal((await update(60)).data.price_amount, "60.00")
   withPayments(payment("confirming"))
   await assert.rejects(update(70), { code: "payment_session_already_paid" })
 })
@@ -230,7 +241,7 @@ test("refundPayment: a full refund needs the mark in Turmite", async () => {
   assert.deepEqual(await refund(10), { data: session })
   assert.match(
     logs.at(-1),
-    /refund of 10 eur for payment 5077125051 is recorded/
+    /refund of 10\.00 eur for payment 5077125051 is recorded/
   )
   withPayments(payment("refunded"))
   assert.deepEqual(await refund(49.9), { data: session })

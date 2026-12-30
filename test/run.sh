@@ -14,8 +14,9 @@ stop
 docker run -d --label fleet=1 --network host --name "$name-db" -e POSTGRES_USER=medusa -e POSTGRES_PASSWORD=medusa -e POSTGRES_DB=medusa \
   postgres:18 postgres -p "$((port + 1))" -c listen_addresses=127.0.0.1 >/dev/null
 docker run -d --label fleet=1 --network host --name "$name" -u "$(id -u):$(id -g)" -v "$folder:/work" -w /work -e HOME=/work -e CI=1 \
+  -v "$(npm config get cache):/npm" -e npm_config_cache=/npm \
   -e VERSION="$version" -e PORT="$port" -e DATABASE_URL="postgres://medusa:medusa@127.0.0.1:$((port + 1))/medusa?sslmode=disable" \
-  -e TURMITE_URL -e TURMITE_API_KEY -e TURMITE_IPN_SECRET -e MEDUSA_DISABLE_TELEMETRY=1 -e NODE_OPTIONS=--dns-result-order=ipv4first \
+  -e TURMITE_URL -e TURMITE_API_KEY -e TURMITE_IPN_SECRET -e MEDUSA_DISABLE_TELEMETRY=1 -e npm_config_fetch_retries=5 -e NODE_OPTIONS=--dns-result-order=ipv4first \
   node:24-trixie sh -ec '
     npx --yes "create-medusa-app@$VERSION" shop --version "$VERSION" --skip-db --no-browser --use-npm --directory-path /work
     cd shop

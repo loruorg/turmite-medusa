@@ -159,15 +159,15 @@ export class TurmitePaymentProvider extends AbstractPaymentProvider<TurmiteOptio
   async refundPayment(input: RefundPaymentInput): Promise<RefundPaymentOutput> {
     const invoice = readInvoice(input.data)
     const payment = await this.findPayment(invoice)
-    const isFull = MathBN.gte(input.amount, invoice.price_amount)
+    const price = toPrice(input.amount, invoice.price_currency)
+    const isFull = MathBN.gte(price, invoice.price_amount)
     if (isFull && payment?.payment_status !== "refunded") {
       throw notAllowed(
         `Turmite does not send refunds. Send the money for payment ${payment?.payment_id} back yourself, select "Mark as refunded" for it in Turmite, and refund it here again.`
       )
     }
-    const price = `${MathBN.convert(input.amount).toFixed()} ${invoice.price_currency}`
     this.logger.info(
-      `Turmite: a refund of ${price} for payment ${payment?.payment_id} is recorded. Turmite did not send it.`
+      `Turmite: a refund of ${price} ${invoice.price_currency} for payment ${payment?.payment_id} is recorded. Turmite did not send it.`
     )
     return { data: input.data }
   }
@@ -195,7 +195,7 @@ export class TurmitePaymentProvider extends AbstractPaymentProvider<TurmiteOptio
     currency: string,
     requested: Data
   ): Promise<InvoiceData> {
-    const price = MathBN.convert(amount).toFixed()
+    const price = toPrice(amount, currency)
     const { webhookUrl, successUrl, cancelUrl, description } = this.options
     try {
       const invoice = await this.client.createInvoice({
@@ -320,14 +320,24 @@ function readInvoice(data: Data | undefined): InvoiceData {
   return data as unknown as InvoiceData
 }
 
+/** The amount with the decimals of its currency. A total in Medusa can have more, for example after tax. */
+function toPrice(amount: BigNumberInput, currency: string): string {
+  const format = { style: "currency", currency } as const
+  const { maximumFractionDigits: decimals } = new Intl.NumberFormat(
+    "en",
+    format
+  ).resolvedOptions()
+  return MathBN.convert(amount).toFixed(decimals ?? 2)
+}
+
 function isPrice(
   invoice: InvoiceData,
   amount: BigNumberInput,
   currency: string
 ): boolean {
   return (
-    MathBN.eq(invoice.price_amount, amount) &&
-    invoice.price_currency === currency.toLowerCase()
+    invoice.price_currency === currency.toLowerCase() &&
+    invoice.price_amount === toPrice(amount, currency)
   )
 }
 

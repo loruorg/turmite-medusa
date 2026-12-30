@@ -6,7 +6,8 @@ https://docs.medusajs.com/learn/fundamentals/plugins/create. The npm keywords pu
 - `src/providers/turmite/service.ts`: the provider. `payment-status.ts` maps the statuses, `options.ts` checks the options.
 - The session in Medusa keeps the invoice. Each decision reads the payment from Turmite, never from the storefront.
 - Medusa merges the data that the storefront sent into the session. Read only fields that `InvoiceData` names.
-- `src/admin/` is empty: `medusa plugin:build` needs the folder.
+- `src/admin/` is empty: `medusa plugin:build` needs the folder. The Medusa CLI needs `ajv` 8, and `npm ci` leaves it out when
+  `package.json` does not name it.
 - API and webhooks: https://turmite.com/docs/api-reference/ and https://turmite.com/docs/webhooks/.
 - `test/fixtures/signatures.json` is a copy of the vectors that Turmite tests its own signatures with.
 
