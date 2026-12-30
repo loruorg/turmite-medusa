@@ -60,6 +60,7 @@ interface InvoiceData {
   invoice_url: string
   price_amount: string
   price_currency: string
+  refunded_amount: string
 }
 
 export class TurmitePaymentProvider extends AbstractPaymentProvider<TurmiteOptions> {
@@ -153,23 +154,24 @@ export class TurmitePaymentProvider extends AbstractPaymentProvider<TurmiteOptio
 
   /**
    * Turmite cannot send money back, so a person does it and Medusa records it. Medusa itself asks
-   * for a full refund when an order is canceled or a cart cannot be completed. Then nobody sent
-   * anything yet, so a full refund needs the mark in Turmite first.
+   * for the rest of the money when an order is canceled or a cart cannot be completed. Then nobody
+   * sent anything yet, so the refund that completes the price needs the mark in Turmite first.
    */
   async refundPayment(input: RefundPaymentInput): Promise<RefundPaymentOutput> {
     const invoice = readInvoice(input.data)
     const payment = await this.findPayment(invoice)
-    const price = toPrice(input.amount, invoice.price_currency)
-    const isFull = MathBN.gte(price, invoice.price_amount)
-    if (isFull && payment?.payment_status !== "refunded") {
+    const amount = toPrice(input.amount, invoice.price_currency)
+    const refunded = MathBN.add(invoice.refunded_amount, amount)
+    const isComplete = MathBN.gte(refunded, invoice.price_amount)
+    if (isComplete && payment?.payment_status !== "refunded") {
       throw notAllowed(
         `Turmite does not send refunds. Send the money for payment ${payment?.payment_id} back yourself, select "Mark as refunded" for it in Turmite, and refund it here again.`
       )
     }
     this.logger.info(
-      `Turmite: a refund of ${price} ${invoice.price_currency} for payment ${payment?.payment_id} is recorded. Turmite did not send it.`
+      `Turmite: a refund of ${amount} ${invoice.price_currency} for payment ${payment?.payment_id} is recorded. Turmite did not send it.`
     )
-    return { data: input.data }
+    return { data: { ...input.data, refunded_amount: refunded.toFixed() } }
   }
 
   async getWebhookActionAndData(
@@ -213,6 +215,7 @@ export class TurmitePaymentProvider extends AbstractPaymentProvider<TurmiteOptio
         invoice_url: invoice.invoice_url,
         price_amount: price,
         price_currency: currency.toLowerCase(),
+        refunded_amount: "0",
       }
     } catch (error) {
       this.logFailure(`the invoice for session ${sessionId} failed`, error)

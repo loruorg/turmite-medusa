@@ -153,7 +153,9 @@ Turmite does not send money back. For a full refund:
 2. In Turmite, open the payment and select **Mark as refunded**.
 3. Refund the payment in the Medusa Admin.
 
-Medusa refuses a full refund before step 2, and it refuses to cancel an order that is paid. For a part of the amount, send the money and record the refund in Medusa.
+Medusa refuses a full refund before step 2. For a part of the amount, send the money and record the refund in Medusa.
+
+To cancel a paid order, do steps 1 and 2 first. Medusa then records the refund when it cancels the order. If you cancel first, the payment stays **Captured**, and Medusa cannot record the refund later.
 
 ## Webhooks
 

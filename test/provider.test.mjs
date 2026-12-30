@@ -61,6 +61,7 @@ const session = {
   invoice_url: "https://pay.example.com/i/abc",
   price_amount: "49.90",
   price_currency: "eur",
+  refunded_amount: "0",
 }
 const payment = (status, more = {}) => ({
   payment_id: 5077125051,
@@ -102,6 +103,7 @@ test("initiatePayment: creates an invoice for the session", async () => {
       session_id: "payses_1",
       invoice_id: "1",
       price_amount: "0.01",
+      refunded_amount: "-100",
       success_url: "https://shop.example.com/de/return",
       cancel_url: "https://evil.example.com/",
     },
@@ -234,17 +236,22 @@ test("updatePayment: makes a new invoice for a new price only", async () => {
   await assert.rejects(update(70), { code: "payment_session_already_paid" })
 })
 
-test("refundPayment: a full refund needs the mark in Turmite", async () => {
-  const refund = (amount) => provider().refundPayment({ data: session, amount })
+test("refundPayment: the refund of the last money needs the mark in Turmite", async () => {
+  const refund = (amount, data = session) =>
+    provider().refundPayment({ data, amount })
   withPayments(payment("finished"))
   await assert.rejects(refund(49.9), /Mark as refunded/)
-  assert.deepEqual(await refund(10), { data: session })
+  const { data } = await refund(10)
+  assert.deepEqual(data, { ...session, refunded_amount: "10" })
   assert.match(
     logs.at(-1),
     /refund of 10\.00 eur for payment 5077125051 is recorded/
   )
+  await assert.rejects(refund(39.9, data), /Mark as refunded/)
+  assert.equal((await refund(39.89, data)).data.refunded_amount, "49.89")
   withPayments(payment("refunded"))
-  assert.deepEqual(await refund(49.9), { data: session })
+  assert.equal((await refund(39.9, data)).data.refunded_amount, "49.9")
+  assert.equal((await refund(49.9)).data.refunded_amount, "49.9")
 })
 
 test("capturePayment: only when Turmite has the money", async () => {

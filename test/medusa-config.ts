@@ -2,6 +2,9 @@ import { defineConfig, loadEnv } from "@medusajs/framework/utils"
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
+// test/run.sh gives the storefront the second port after the port of Medusa.
+const storefront = `http://localhost:${Number(process.env.PORT) + 2}`
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
@@ -26,8 +29,8 @@ module.exports = defineConfig({
               apiKey: process.env.TURMITE_API_KEY,
               ipnSecret: process.env.TURMITE_IPN_SECRET,
               webhookUrl: `http://127.0.0.1:${process.env.PORT}/hooks/payment/turmite_turmite`,
-              successUrl: "http://localhost:8000/api/crypto-return",
-              cancelUrl: "http://localhost:8000/checkout",
+              successUrl: `${storefront}/api/crypto-return`,
+              cancelUrl: `${storefront}/checkout`,
             },
           },
         ],

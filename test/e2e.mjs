@@ -142,9 +142,14 @@ async function testPaid() {
   assert.equal(buyer.session.status, "pending")
 
   // The customer comes back without a payment.
-  const early = await complete(buyer)
-  assert.equal(early.type, "cart")
-  assert.equal(early.error.type, "payment_requires_more_error")
+  const early = await call(
+    "POST",
+    `/store/carts/${buyer.cartId}/complete`,
+    undefined,
+    asStore
+  )
+  assert.equal(early.status, 400)
+  assert.equal(early.body.type, "not_allowed")
   assert.deepEqual(await orders(buyer), [])
 
   // The customer pays and closes the tab.
@@ -173,14 +178,31 @@ async function refund(buyer, order, payment) {
   const refused = await send(order.total)
   assert.equal(refused.status, 400)
   assert.match(refused.body.message, /Mark as refunded/)
-  assert.equal(
-    (await call("POST", `/admin/orders/${order.id}/cancel`, {}, asAdmin))
-      .status,
-    400
-  )
   await orderWith(buyer, "captured")
   assert.equal((await send(1)).status, 200)
   await orderWith(buyer, "partially_refunded")
+  // Medusa cancels the order, but does not record a refund that nobody sent.
+  assert.deepEqual(await cancel(order), [1])
+}
+
+/** Cancels an order, and returns the refunds that Medusa has for it then. */
+async function cancel({ id }) {
+  await admin("POST", `/orders/${id}/cancel`, {})
+  const fields = "status,*payment_collections.payments.refunds"
+  const { order } = await admin("GET", `/orders/${id}?fields=${fields}`)
+  assert.equal(order.status, "canceled")
+  return paymentsOf(order).flatMap(({ refunds }) =>
+    refunds.map(({ amount }) => amount)
+  )
+}
+
+async function testCanceled() {
+  const buyer = await checkout("canceled")
+  await turmite("pay", buyer.session.id)
+  const order = await orderWith(buyer, "captured")
+  await turmite("action", buyer.session.id, "refunded")
+  assert.deepEqual(await cancel(order), [order.total])
+  console.log("ok: refunded in Turmite, then canceled")
 }
 
 async function testRefunded() {
@@ -273,6 +295,7 @@ async function testSecondMethod() {
 const tests = [
   testPaid,
   testRefunded,
+  testCanceled,
   testPartlyPaid,
   testUnconfirmed,
   testForged,
