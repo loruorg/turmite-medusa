@@ -47,6 +47,7 @@ import {
 const TIMEOUT_MS = 20_000
 const PAYMENTS_PER_INVOICE = 100
 const SIGNATURE_SECONDS = 300
+const DEFAULT_DESCRIPTION = "Your order"
 
 type Data = Record<string, unknown>
 
@@ -204,7 +205,7 @@ export class TurmitePaymentProvider extends AbstractPaymentProvider<TurmiteOptio
         price_amount: price,
         price_currency: currency.toLowerCase(),
         order_id: sessionId,
-        order_description: description,
+        order_description: description ?? DEFAULT_DESCRIPTION,
         ipn_callback_url: webhookUrl,
         success_url: returnUrl(requested.success_url, successUrl),
         cancel_url: returnUrl(requested.cancel_url, cancelUrl),
@@ -264,10 +265,10 @@ export class TurmitePaymentProvider extends AbstractPaymentProvider<TurmiteOptio
   }
 
   private async assertNoFunds(invoice: InvoiceData): Promise<void> {
-    const payment = await this.findPayment(invoice)
-    if (hasFunds(payment)) {
+    if (hasFunds(await this.findPayment(invoice))) {
+      // The storefront can show this text to the customer.
       throw notAllowed(
-        `Turmite payment ${payment?.payment_id} of session ${invoice.session_id} already received money.`,
+        "The crypto payment for this order already received money, so it cannot be replaced or canceled.",
         MedusaError.Codes.PAYMENT_SESSION_ALREADY_PAID
       )
     }

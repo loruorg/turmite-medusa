@@ -119,6 +119,7 @@ test("initiatePayment: creates an invoice for the session", async () => {
     price_amount: "49.90",
     price_currency: "eur",
     order_id: "payses_1",
+    order_description: "Your order",
     ipn_callback_url: options.webhookUrl,
     success_url: "https://shop.example.com/de/return",
     cancel_url: options.cancelUrl,

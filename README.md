@@ -59,7 +59,7 @@ Medusa does not start when a required option is missing.
 | `webhookUrl` | yes | The address of your Medusa server and `/hooks/payment/turmite_<id>`, where `<id>` is the `id` of the provider |
 | `successUrl` | yes | The storefront page after the payment |
 | `cancelUrl` | yes | The storefront page after the payment expired |
-| `description` | no | A text for the invoice page |
+| `description` | no | The text that the customer sees on the Turmite page. The default is `Your order` |
 
 ## Storefront
 
