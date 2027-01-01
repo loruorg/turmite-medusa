@@ -1,6 +1,6 @@
 {
   "name": "medusa-payment-turmite",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Medusa v2 payment provider for Turmite, the self-hosted crypto payment gateway: take Bitcoin, Monero, USDT, USDC and other coins in your store, on your own server",
   "keywords": [
     "medusa-v2",
