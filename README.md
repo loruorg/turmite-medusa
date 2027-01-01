@@ -167,6 +167,6 @@ Run Turmite in [demo mode](https://turmite.com/docs/quick-start/), where the cha
 
 ## Help
 
-The [Medusa guide on turmite.com](https://turmite.com/docs/medusa/) has a list of problems. Open an [issue](https://github.com/loruorg/turmite-medusa/issues) or write to contact@turmite.com. The source of Turmite is at https://github.com/loruorg/turmite.
+The [Medusa guide on turmite.com](https://turmite.com/docs/medusa/) has a list of problems. Open an [issue](https://github.com/turmitehq/turmite-medusa/issues) or write to contact@turmite.com. The source of Turmite is at https://github.com/turmitehq/turmite.
 
 [MIT license](LICENSE)

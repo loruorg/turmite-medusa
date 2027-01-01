@@ -1,6 +1,6 @@
 {
   "name": "medusa-payment-turmite",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Medusa v2 payment provider for Turmite, the self-hosted crypto payment gateway: take Bitcoin, Monero, USDT, USDC and other coins in your store, on your own server",
   "keywords": [
     "medusa-v2",
@@ -21,12 +21,12 @@
   ],
   "homepage": "https://turmite.com/docs/medusa/",
   "bugs": {
-    "url": "https://github.com/loruorg/turmite-medusa/issues",
+    "url": "https://github.com/turmitehq/turmite-medusa/issues",
     "email": "contact@turmite.com"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/loruorg/turmite-medusa.git"
+    "url": "git+https://github.com/turmitehq/turmite-medusa.git"
   },
   "license": "MIT",
   "author": {
